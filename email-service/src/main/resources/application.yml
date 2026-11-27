@@ -1,0 +1,21 @@
+server:
+  port: 8083
+
+spring:
+  rabbitmq:
+    host: localhost
+    port: 5672
+    username: meduser
+    password: medpass
+  mail:
+    host: localhost
+    port: 1025
+    username: dummy
+    password: dummy
+    properties:
+      mail.smtp.auth: false
+      mail.smtp.starttls.enable: false
+      
+services:
+  consult-service:
+    url: http://localhost:8082      

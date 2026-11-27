@@ -1,0 +1,19 @@
+spring:
+  rabbitmq:
+    host: rabbitmq
+    port: 5672
+    username: meduser
+    password: ${RABBIT_PASSWORD}
+  mail:
+    host: ${SMTP_HOST:smtp.example.com}
+    port: ${SMTP_PORT:587}
+    username: ${SMTP_USER}
+    password: ${SMTP_PASSWORD}
+    properties:
+      mail.smtp.auth: true
+      mail.smtp.starttls.enable: true
+services:
+  consult-service:
+    url: http://consult-service:8082
+server:
+  port: 8083

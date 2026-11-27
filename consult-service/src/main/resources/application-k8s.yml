@@ -1,0 +1,15 @@
+spring:
+  datasource:
+    url: jdbc:postgresql://postgres:5432/consultationdb
+    username: meduser
+    password: ${DB_PASSWORD}
+  rabbitmq:
+    host: rabbitmq
+    port: 5672
+    username: meduser
+    password: ${RABBIT_PASSWORD}
+services:
+  user-service:
+    url: http://user-service:8081
+server:
+  port: 8082
