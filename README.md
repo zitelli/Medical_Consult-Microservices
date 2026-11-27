@@ -64,47 +64,47 @@ horizontal autoscaling, and reproducible local/cluster deployment.
 ## Project Structure
 
 ```
-microservices/
-\u2502
-\u251c\u2500\u2500 README.md 					\u2192 Documentation
-\u251c\u2500\u2500 docker-compose.yml 			\u2192 local dev: postgres, rabbitmq, mailhog
-\u251c\u2500\u2500 seed.sh 					\u2192 create users + consultations
-\u251c\u2500\u2500 reset.sh 					\u2192 truncate tables (compose flow)
-\u251c\u2500\u2500 start.sh / stop.sh 			\u2192 local dev: all services + frontend
-\u251c\u2500\u2500 start-k8s.sh / stop-k8s.sh 	\u2192 minikube deploy / teardown
-\u251c\u2500\u2500 dev.sh 						\u2192 auxiliary startup script 
-\u251c\u2500\u2500 redeploy.sh 				\u2192 rebuild one service image + rollout restart
-\u2502
-\u251c\u2500\u2500 k8s/ 							# Kubernetes manifests
-\u2502 \u251c\u2500\u2500 00-namespace.yaml
-\u2502 \u251c\u2500\u2500 01-secrets.yaml
-\u2502 \u251c\u2500\u2500 02-postgres.yaml
-\u2502 \u251c\u2500\u2500 03-rabbitmq.yaml
-\u2502 \u251c\u2500\u2500 04-user-service.yaml
-\u2502 \u251c\u2500\u2500 05-consult-service.yaml
-\u2502 \u251c\u2500\u2500 06-email-service.yaml 		# includes MailHog
-\u2502 \u251c\u2500\u2500 07-frontend.yaml
-\u2502 \u251c\u2500\u2500 hpa-user-service.yaml
-\u2502 \u251c\u2500\u2500 hpa-consult-service.yaml
-\u2502 \u251c\u2500\u2500 hpa-email-service.yaml
-\u2502 \u2514\u2500\u2500 hpa-frontend.yaml
-\u2502
-\u251c\u2500\u2500 user-service/ 					# CRUD for users (patients, doctors, admins)
-\u2502 \u251c\u2500\u2500 Dockerfile
-\u2502 \u2514\u2500\u2500 src/main/java/com/microservice/user/...
-\u2502
-\u251c\u2500\u2500 consult-service/ 				# CRUD for consultations (publishes AMQP events)
-\u2502 \u251c\u2500\u2500 Dockerfile
-\u2502 \u2514\u2500\u2500 src/main/java/com/microservice/consult/...
-\u2502
-\u251c\u2500\u2500 email-service/ 					# RabbitMQ consumer, sends confirmation emails
-\u2502 \u251c\u2500\u2500 Dockerfile
-\u2502 \u2514\u2500\u2500 src/main/java/com/microservice/email/...
-\u2502
-\u2514\u2500\u2500 frontend/ 						# React SPA + Nginx proxy
-\u251c\u2500\u2500 Dockerfile
-\u251c\u2500\u2500 nginx.conf
-\u2514\u2500\u2500 src/...
+microservices
+│
+├── README.md                    → Documentation
+├── docker-compose.yml           → local dev: postgres, rabbitmq, mailhog
+├── seed.sh                      → create users + consultations
+├── reset.sh                     → truncate tables (compose flow)
+├── start.sh / stop.sh           → local dev: all services + frontend
+├── start-k8s.sh / stop-k8s.sh   → minikube deploy / teardown
+├── dev.sh                       → auxiliary startup script 
+├── redeploy.sh                  → rebuild one service image + rollout restart
+│
+├── k8s/                         # Kubernetes manifests
+│ ├── 00-namespace.yaml
+│ ├── 01-secrets.yaml
+│ ├── 02-postgres.yaml
+│ ├── 03-rabbitmq.yaml
+│ ├── 04-user-service.yaml
+│ ├── 05-consult-service.yaml
+│ ├── 06-email-service.yaml      # includes MailHog
+│ ├── 07-frontend.yaml
+│ ├── hpa-user-service.yaml
+│ ├── hpa-consult-service.yaml
+│ ├── hpa-email-service.yaml
+│ └── hpa-frontend.yaml
+│
+├── user-service/                # CRUD for users (patients, doctors, admins)
+│ ├── Dockerfile
+│ └── src/main/java/com/microservice/user/...
+│
+├── consult-service/             # CRUD for consultations (publishes AMQP events)
+│ ├──  Dockerfile
+│ └──  src/main/java/com/microservice/consult/...
+│
+├── email-service/               # RabbitMQ consumer, sends confirmation emails
+│ ├──  Dockerfile
+│ └── src/main/java/com/microservice/email/...
+│
+├── frontend/                    # React SPA + Nginx proxy
+├── Dockerfile
+├── nginx.conf
+└── src/...
 ```
 
 ## Prerequisites
