@@ -486,37 +486,42 @@ spring:
 
 ## Scripts
 
-Script	Purpose
-start.sh	Compose up + start the three Spring services and React dev server in background
-stop.sh	Kill tracked PIDs + docker compose down (--wipe also removes volumes)
-start-k8s.sh	minikube up + build images + apply manifests + HPAs + port-forwards
-stop-k8s.sh	Kill forwards + clear DB in place (--wipe deletes the namespace)
-seed.sh	Create 8 users + 8 consultations (statuses cycled) with dynamic ID lookup
-reset.sh	Truncate all tables (compose flow)
-redeploy.sh <svc>	Rebuild one image inside minikube + kubectl rollout restart
+| Script | Purpose |
+|--------|---------|
+| start.sh | Compose up + start the three Spring services and React dev server in background |
+| stop.sh | Kill tracked PIDs + docker compose down (--wipe also removes volumes) |
+| start-k8s.sh | minikube up + build images + apply manifests + HPAs + port-forwards |
+| stop-k8s.sh | Kill forwards + clear DB in place (--wipe deletes the namespace) |
+| seed.sh | Create 8 users + 8 consultations (statuses cycled) with dynamic ID lookup |
+| reset.sh | Truncate all tables (compose flow) |
+| redeploy.sh <svc> | Rebuild one image inside minikube + kubectl rollout restart |
+---
 All scripts are idempotent, log to .logs/ (compose) or .k8s-logs/
 (Kubernetes), and tolerate missing state.
 
 
 ## Kubernetes Manifests
 
-File	Contains
-00-namespace.yaml	Namespace/medconsult
-01-secrets.yaml	Three Secrets (dev credentials)
-02-postgres.yaml	ConfigMap (init.sql) + Service (headless) + StatefulSet + PVC
-03-rabbitmq.yaml	Deployment + Service
-04-user-service.yaml	Deployment (no replicas field) + Service
-05-consult-service.yaml	Same
-06-email-service.yaml	Deployment + Service for email-service, plus Deployment + Service for mailhog
-07-frontend.yaml	Deployment + Service (LoadBalancer)
-hpa-*.yaml	One HorizontalPodAutoscaler per stateless service
-replicas policy:
+| File | Contains |
+|------|----------|
+| 00-namespace.yaml | Namespace/medconsult |
+| 01-secrets.yaml | Three Secrets (dev credentials) |
+| 02-postgres.yaml | ConfigMap (init.sql) + Service (headless) + StatefulSet + PVC |
+| 03-rabbitmq.yaml | Deployment + Service |
+| 04-user-service.yaml | Deployment (no replicas field) + Service |
+| 05-consult-service.yaml | Same |
+| 06-email-service.yaml | Deployment + Service for email-service, plus Deployment + Service for mailhog |
+| 07-frontend.yaml | Deployment + Service (LoadBalancer) |
+| hpa-*.yaml | One HorizontalPodAutoscaler per stateless service |
 
-Workload	spec.replicas	Managed by
-user-service, consult-service, email-service, frontend	omitted	HPA
-postgres (StatefulSet)	1	manual (operator when HA-ready)
-rabbitmq (Deployment)	1	manual (operator when clustered)
-mailhog	1	manual
+replicas **policy**:
+
+| Workload | spec.replicas | Managed by |
+|----------|---------------|------------|
+| user-service, consult-service, email-service, frontend | omitted | HPA |
+| postgres (StatefulSet) | 1 | manual (operator when HA-ready) |
+| rabbitmq (Deployment) | 1 | manual (operator when clustered) |
+| mailhog | 1 | manual |
 
 
 > If you `kubectl apply` a Deployment with no `replicas` **and no HPA exists**, Kubernetes defaults the replica count to `0`. That is the deadlock `start-k8s.sh` prevents by scaling each Deployment to 1 right after applying the HPAs.
@@ -526,12 +531,14 @@ mailhog	1	manual
 
 Each stateless service ships with a CPU-based HPA:
 
-HPA	minReplicas	maxReplicas	Target CPU	Notes
-user-service-hpa	2	5	70%	
-consult-service-hpa	2	6	70%	Higher ceiling: user-facing API
-email-service-hpa	2	4	75%	Consumers tolerate higher CPU
-frontend-hpa	2	4	60%	Static content, scales early
-Prerequisites:
+| HPA | minReplicas | maxReplicas | Target CPU | Notes |
+|-----|-------------|-------------|------------|-------|
+| user-service-hpa | 2 | 3 | 70% |	
+| consult-service-hpa | 2 | 3 | 70% | Higher ceiling: user-facing API |
+| email-service-hpa | 2 | 3 | 75% | Consumers tolerate higher CPU |
+| frontend-hpa | 2 | 3 | 60% | Static content, scales early |
+
+**Prerequisites:**
 
 1. metrics-server must be enabled and healthy:
 
@@ -540,9 +547,9 @@ minikube addons enable metrics-server
 kubectl top pods -n medconsult   # values, not <unknown>
 ```
 
-2. Each container must declare resources.requests.cpu. The HPA interprets
-averageUtilization: 70 as 70% of that request. Without it, the target
-column shows <unknown>.
+2. Each container must declare **resources.requests.cpu**. The HPA interprets
+**averageUtilization: 70** as 70% of that request. Without it, the target
+column shows **<unknown>**.
 
 Scale-up from zero: HPA cannot scale from 0 to non-zero with CPU metrics
 (there is no Pod to measure). Break the deadlock with:
