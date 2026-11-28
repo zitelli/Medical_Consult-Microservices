@@ -134,8 +134,8 @@ docker compose up -d
 ./seed.sh
 
 # 4. Open the app
-#    React    \u2192 http://localhost:5173
-#    MailHog  \u2192 http://localhost:8025
+#    React    → http://localhost:5173
+#    MailHog  → http://localhost:8025
 
 # 5. Stop everything:
 ./stop.sh           # keep DB volume
@@ -157,9 +157,9 @@ the processes, plus sweeps for any orphan listeners on 8081\u20138083.
 ./seed.sh
 
 # 3. Open the app
-#    React    \u2192 http://localhost:8080
-#    MailHog  \u2192 http://localhost:8025
-#    API      \u2192 http://localhost:8082/api/consultations
+#    React    → http://localhost:8080
+#    MailHog  → http://localhost:8025
+#    API      → http://localhost:8082/api/consultations
 
 # 4. Stop everything:
 ./stop-k8s.sh           # clear DB contents, scale apps to 0, keep namespace
@@ -178,7 +178,7 @@ their rollouts.
 4. Apply the four app Deployments (no spec.replicas) and then the four HPAs.
 
 5. Manually scale each app Deployment to 1 replica to break the
-\u201cHPA cannot scale from zero\u201d deadlock.
+"HPA cannot scale from zero" deadlock.
 
 6. Wait until each Deployment reaches its minReplicas (2).
 
@@ -193,18 +193,18 @@ is unreachable.
 
 | Service | Port | Responsibility | Stateless? |
 |---------|------|----------------|------------|
-| `user-service` | `8081` | CRUD for users (patients, doctors, admins). Exposes `/api/users`, `/api/seed/users` | \u2705 |
-| `consult-service` | `8082` | CRUD for consultations. Validates users via HTTP. Publishes AMQP events. Exposes SSE. | \u2705 |
-| `email-service` | `8083` | Consumes AMQP messages, sends SMTP emails, PATCHes delivery status back to consult-service | \u2705 |
-| `frontend` | `80` (k8s) / `5173` (dev) | React SPA + Nginx reverse proxy for `/api/*` | \u2705 |
-| `postgres` | `5432` | Two databases: `userdb`, `consultationdb` | \u274c Stateful |
-| `rabbitmq` | `5672` / `15672` | Message broker (topic exchange) | \u274c Stateful |
-| `mailhog` | `1025` / `8025` | Local SMTP sink with web UI | \u2705 |
+| `user-service` | `8081` | CRUD for users (patients, doctors, admins). Exposes `/api/users`, `/api/seed/users` | ✅ |
+| `consult-service` | `8082` | CRUD for consultations. Validates users via HTTP. Publishes AMQP events. Exposes SSE. | ✅ |
+| `email-service` | `8083` | Consumes AMQP messages, sends SMTP emails, PATCHes delivery status back to consult-service | ✅ |
+| `frontend` | `80` (k8s) / `5173` (dev) | React SPA + Nginx reverse proxy for `/api/*` | ✅ |
+| `postgres` | `5432` | Two databases: `userdb`, `consultationdb` | X Stateful |
+| `rabbitmq` | `5672` / `15672` | Message broker (topic exchange) | X Stateful |
+| `mailhog` | `1025` / `8025` | Local SMTP sink with web UI | ✅ |
 
 ---
 ### API Reference
 
-**user-service \u2014 :8081**
+**user-service — :8081**
 
 | Method | Path | Description |
 |---------|------|----------------|
@@ -217,7 +217,7 @@ is unreachable.
 | POST | /api/seed/users | Bulk-create users (skips duplicates by email) |
 
 ---
-### Example \u2014 create a doctor
+### Example — create a doctor
 
 ```
 curl -X POST localhost:8081/api/users \
@@ -227,7 +227,7 @@ curl -X POST localhost:8081/api/users \
 
 </br>
 
-**consult-service \u2014 :8082**
+**consult-service — :8082**
 
 | Method | Path | Description |
 |---------|------|------------|
@@ -246,7 +246,7 @@ curl -X POST localhost:8081/api/users \
 | GET | /api/events/consultations | SSE stream (data:changed on every mutation) |
 
 ---
-### Example \u2014 schedule a consultation
+### Example — schedule a consultation
 
 ```
 curl -X POST localhost:8082/api/consultations \
@@ -335,7 +335,7 @@ RabbitMQ topic exchange → queue → email-service consumes
 ```
 {
   "consultationId": 12,
-  "patientName": "Joao Costa",
+  "patientName": "João Costa",
   "patientEmail": "joao@mail.com",
   "doctorName": "Dr. Ana Silva",
   "scheduledAt": "2026-12-01T10:00:00",
@@ -363,7 +363,7 @@ State transitions of **_emailStatus_**
      │ FAILED │────"Reenviar e-mail"──▶│PENDING │ (publish again)
      └────────┘                        └────────┘
 
-. **PENDING** means \u201cin flight.\u201d It should last <5 s in the happy path. If it
+. **PENDING** means "in flight." It should last <5 s in the happy path. If it
 persists, it usually indicates a stuck consumer (see Troubleshooting).
 
 . **FAILED** makes the retry card appear in the sidebar.
@@ -374,7 +374,7 @@ retry is possible; the UI simply keeps showing the card.
 ### Testing the failure path
 
 ```
-# Stop MailHog (SMTP down, consumer up \u2192 message fails)
+# Stop MailHog (SMTP down, consumer up → message fails)
 kubectl scale deployment/mailhog --replicas=0 -n medconsult
 
 # Create a consultation (status will be FAILED after ~1s)
@@ -396,7 +396,7 @@ the consumer returns. Only SMTP errors reach the FAILED state.
 The React page subscribes to **_/api/events/consultations_** and re-fetches the
 list whenever the server sends **_data:changed_**.
 
-Backend \u2014 ConsultationEventController keeps a CopyOnWriteArrayList of
+Backend — ConsultationEventController keeps a CopyOnWriteArrayList of
 SseEmitters and exposes broadcast(String). Every mutating service method
 calls broadcast("changed") via afterCommit(...) so the browser never sees
 stale data:
@@ -413,7 +413,7 @@ private void afterCommit(Runnable action) {
     }
 }
 ```
-Nginx \u2014 the SSE stream requires proxy_http_version 1.1 and
+Nginx — the SSE stream requires proxy_http_version 1.1 and
 proxy_set_header Connection '', otherwise Nginx buffers and the browser
 never receives events:
 
@@ -428,7 +428,7 @@ location /api/ {
   proxy_set_header X-Accel-Buffering no;
 }
 ```
-Frontend \u2014 App.jsx:
+Frontend — App.jsx:
 
 ```
 useEffect(() => {
@@ -444,7 +444,7 @@ useEffect(() => {
 ```
 Single-replica caveat: the emitter list lives in one JVM. If you scale
 consult-service to 2+ replicas, an event broadcast by replica A reaches
-only the browsers connected to A. To fix, fan out \u201cchanged\u201d through a
+only the browsers connected to A. To fix, fan out "changed" through a
 RabbitMQ topic exchange and have each replica re-broadcast locally.
 
 
@@ -452,35 +452,41 @@ RabbitMQ topic exchange and have each replica re-broadcast locally.
 
 Each Spring Boot service has two profiles:
 
-File	Used by	DB host	AMQP host	User-service URL
-application.yml	local dev	localhost:5432	localhost:5672	localhost:8081
-application-k8s.yml	Kubernetes	postgres:5432	rabbitmq:5672	http://user-service:8081
+| File | Used by | DB host | AMQP host | User-service URL |
+|------|---------|---------|-----------|------------------|
+| application.yml | local dev | localhost:5432 | localhost:5672 | localhost:8081 |
+| application-k8s.yml | Kubernetes | postgres:5432 | rabbitmq:5672 | http://user-service:8081 |
+---
 Activate the k8s profile via SPRING_PROFILES_ACTIVE=k8s (already set in the
 Deployment manifests).
 
-Secrets
+### Secrets
 The k8s Deployments read secrets via secretKeyRef from:
 
-Secret	Keys	Used by
-db-secret	username, password	postgres, user-service, consult-service
-rabbitmq-secret	username, password	rabbitmq, consult-service, email-service
-smtp-secret	username, password	email-service
-01-secrets.yaml contains dev credentials only. In production, create the
-secrets out-of-band (ExternalSecrets, SealedSecrets, Vault) \u2014 never commit
+Secret | Keys | Used by |
+|------|------|---------|
+| db-secret | username, password | postgres, user-service, consult-service |
+| rabbitmq-secret | username, password | rabbitmq, consult-service, email-service |
+| smtp-secret | username, password | email-service |
+---
+> `01-secrets.yaml` contains **dev credentials only**. In production, create the
+secrets out-of-band (ExternalSecrets, SealedSecrets, Vault) — never commit
 real passwords.
 
-SMTP timeouts (critical)
+### SMTP timeouts (critical)
 Without these, a stuck SMTP connection blocks the consumer thread forever and
-the row stays PENDING with no error log:
+the row stays `PENDING` with no error log:
 
-yaml
+yaml:
+
+```
 spring:
   mail:
     properties:
       mail.smtp.connectiontimeout: 5000
       mail.smtp.timeout: 5000
       mail.smtp.writetimeout: 5000
-
+```
 
 ## Scripts
 
@@ -591,10 +597,10 @@ kubectl scale deployment/<service> --replicas=1 -n medconsult
 #### HPA TARGETS: <unknown>/70%
 Two causes:
 
-1. metrics-server not ready \u2192 kubectl top pods -n medconsult also fails.
+1. metrics-server not ready → kubectl top pods -n medconsult also fails.
 Fix: minikube addons enable metrics-server and wait 60 s.
 
-2. Container has no resources.requests.cpu \u2192 add it and re-apply.
+2. Container has no resources.requests.cpu → add it and re-apply.
 
 #### Email stuck at PENDING
 . Consumer is down: kubectl logs deployment/email-service -n medconsult
@@ -612,10 +618,10 @@ curl -X PATCH localhost:8082/api/consultations/N/email-status/SENT
 
 ### Page doesn't update live
 
-1. curl -N http://localhost:8082/api/events/consultations \u2014 direct to
+1. curl -N http://localhost:8082/api/events/consultations — direct to
 consult-service. If it emits data:changed on a mutation, backend is fine.
 
-2. curl -N http://localhost:8080/api/events/consultations \u2014 through Nginx.
+2. curl -N http://localhost:8080/api/events/consultations — through Nginx.
 If it hangs, nginx.conf is missing proxy_http_version 1.1 /
 proxy_set_header Connection ''. Rebuild frontend.
 
@@ -653,7 +659,7 @@ stays <pending> and is reached via port-forward.
 
 . N+1 in the frontend: App.jsx fetches /api/consultations/{id}/detail
 per row. A batch endpoint (/api/consultations/batch-detail) would cut
-requests by ~16� for 8 rows.
+requests by ~16x for 8 rows.
 
 . ddl-auto: update: convenient for dev, dangerous in production. Use
 Flyway or Liquibase before any real deployment.
@@ -664,24 +670,24 @@ Flyway or Liquibase before any real deployment.
 Ordered by value/cost ratio for the next iteration:
 
 1. Batch detail endpoint in consult-service and a corresponding
-user-service /api/users/batch \u2014 removes the N+1 in the frontend.
+user-service /api/users/batch — removes the N+1 in the frontend.
 
 2. Flyway migrations for both databases.
 
 3. SMTP timeouts + retry-with-backoff in email-service\u2019s updateStatus
-\u2014 closes the \u201cstuck PENDING\u201d failure mode.
+— closes the "stuck PENDING" failure mode.
 
-4. Spring Security + Keycloak \u2014 protect the APIs and add a login screen.
+4. Spring Security + Keycloak — protect the APIs and add a login screen.
 
-5. OpenTelemetry \u2014 traces across the four services with Jaeger.
+5. OpenTelemetry — traces across the four services with Jaeger.
 
-6. RabbitMQ Cluster Operator and CloudNativePG \u2014 real HA for the
+6. RabbitMQ Cluster Operator and CloudNativePG — real HA for the
 stateful services.
 
-7. KEDA on queue depth for email-service \u2014 scale on messages-ready
+7. KEDA on queue depth for email-service — scale on messages-ready
 instead of CPU.
 
-8. Ingress + cert-manager \u2014 replace LoadBalancer with a proper
+8. Ingress + cert-manager — replace LoadBalancer with a proper
 Ingress, TLS, and rate limiting.
 
           
