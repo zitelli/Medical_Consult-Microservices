@@ -313,23 +313,22 @@ All endpoints return RFC 7807-ish JSON on error:
 Integrity is maintained by `consult-service` validating both users via `user-service`
 before every write.
 
-
 ## Message Flow
 
 ```
- consult-service.create()
-    \u251c\u2500\u2500 HTTP GET /api/users/{patientId}  (validate PATIENT)
-    \u251c\u2500\u2500 HTTP GET /api/users/{doctorId}   (validate DOCTOR)
-    \u251c\u2500\u2500 DB INSERT consultations
-    \u251c\u2500\u2500 after commit:
-    \u2502   \u251c\u2500\u2500 SSE broadcast "changed"
-    \u2502   \u2514\u2500\u2500 AMQP publish ConfirmationMessage
-    \u2502
- RabbitMQ topic exchange \u2192 queue \u2192 email-service consumes
-    \u251c\u2500\u2500 mailSender.send(...)
-    \u2514\u2500\u2500 HTTP PATCH /api/consultations/{id}/email-status/SENT|FAILED
-              \u2502
-              \u2514\u2500\u2500 consult-service.afterCommit \u2192 SSE broadcast "changed"
+consult-service.create()
+    ├── HTTP GET /api/users/{patientId}  (validate PATIENT)
+    ├── HTTP GET /api/users/{doctorId}   (validate DOCTOR)
+    ├── DB INSERT consultations
+    ├── after commit:
+    │   ├── SSE broadcast "changed"
+    │   └── AMQP publish ConfirmationMessage
+    │
+RabbitMQ topic exchange → queue → email-service consumes
+    ├── mailSender.send(...)
+    └── HTTP PATCH /api/consultations/{id}/email-status/SENT|FAILED
+              │
+              └── consult-service.afterCommit → SSE broadcast "changed"
 ```
 
 #### Message payload (consultation.confirmed):
@@ -337,7 +336,7 @@ before every write.
 ```
 {
   "consultationId": 12,
-  "patientName": "Jo�o Costa",
+  "patientName": "Joao Costa",
   "patientEmail": "joao@mail.com",
   "doctorName": "Dr. Ana Silva",
   "scheduledAt": "2026-12-01T10:00:00",
@@ -353,17 +352,17 @@ The record must be identical in both **_consult-service_** and **_email-service_
 State transitions of **_emailStatus_**
 
       create()
-         \u2502
-         \u25bc
-     \u250c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2510     consumer OK          \u250c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2510
-     \u2502 PENDING \u2502 \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500 \u25b6 \u2502 SENT  \u2502
-     \u2514\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2518                          \u2514\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2518
-         \u2502
-         \u2502 consumer throws
-         \u25bc
-     \u250c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2510       user clicks         \u250c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2510
-     \u2502 FAILED \u2502 \u2500\u2500 "Reenviar e-mail" \u2500\u2500 \u25b6 \u2502PENDING \u2502 (publish again)
-     \u2514\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2518                           \u2514\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2518
+         │
+         ▼
+     ┌────────┐   consumer OK          ┌───────┐
+     │PENDING │───────────────────────▶│ SENT  │
+     └────────┘                        └───────┘
+         │
+         │ consumer throws
+         ▼
+     ┌────────┐   user clicks          ┌────────┐
+     │ FAILED │────"Reenviar e-mail"──▶│PENDING │ (publish again)
+     └────────┘                         └────────┘
 
 . **PENDING** means \u201cin flight.\u201d It should last <5 s in the happy path. If it
 persists, it usually indicates a stuck consumer (see Troubleshooting).
