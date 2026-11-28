@@ -143,7 +143,7 @@ docker compose up -d
 ```
 **Note:** start.sh backgrounds the Maven services and the Vite dev server,
 tracking their PIDs in .logs/*.pid.</br> stop.sh reads those PIDs and terminates
-the processes, plus sweeps for any orphan listeners on 8081\u20138083.
+the processes, plus sweeps for any orphan listeners on 8081-8083.
 
 
 ## Quick Start (Kubernetes)
