@@ -687,12 +687,6 @@ Ingress, TLS, and rate limiting.
           
 ## License
 
-MIT (or your preferred license). This is a learning project; use it as a
+This is a learning project; use it as a
 starting point, not as a production template.
-
-### How to use this file
-
-Save it as `README.md` at the project root (`microservices/README.md`). It is the first thing a new contributor sees when they open the repository on GitHub/GitLab, so keep it in sync with the code \u2014 in particular, update the **Roadmap** and **Known Limitations** sections whenever you actually implement one of those items, and bump the versions in **Tech Stack** when Spring Boot or React moves.
-
-If you want to split this into a docs site later, the sections map cleanly to `docs/architecture.md`, `docs/api.md`, `docs/kubernetes.md`, etc., with the README becoming a shorter landing page that links to each one.
              
