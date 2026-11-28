@@ -327,7 +327,6 @@ consult-service.create()
 RabbitMQ topic exchange → queue → email-service consumes
     ├── mailSender.send(...)
     └── HTTP PATCH /api/consultations/{id}/email-status/SENT|FAILED
-              │
               └── consult-service.afterCommit → SSE broadcast "changed"
 ```
 
@@ -362,7 +361,7 @@ State transitions of **_emailStatus_**
          ▼
      ┌────────┐   user clicks          ┌────────┐
      │ FAILED │────"Reenviar e-mail"──▶│PENDING │ (publish again)
-     └────────┘                         └────────┘
+     └────────┘                        └────────┘
 
 . **PENDING** means \u201cin flight.\u201d It should last <5 s in the happy path. If it
 persists, it usually indicates a stuck consumer (see Troubleshooting).
